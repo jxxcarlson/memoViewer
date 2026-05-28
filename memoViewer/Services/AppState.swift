@@ -55,4 +55,28 @@ final class AppState: ObservableObject {
             NSApp.presentError(error)
         }
     }
+
+    func appendNewEntry(topic: String) {
+        guard let ws = selectedWorkspace else { return }
+        let root = URL(fileURLWithPath: ws.rootPath)
+        let memos = root.appendingPathComponent("memos")
+        let df = DateFormatter(); df.dateFormat = "yyyy-MM-dd"
+        let tf = DateFormatter(); tf.dateFormat = "HH:mm"
+        let now = Date()
+        let fileURL = memos.appendingPathComponent("\(df.string(from: now)).md")
+
+        var contents = (try? String(contentsOf: fileURL, encoding: .utf8))
+            ?? "# \(df.string(from: now))\n\n"
+        let header = MemoParser.renderHeader(time: tf.string(from: now), topic: topic)
+        if !contents.hasSuffix("\n") { contents += "\n" }
+        contents += "\n\(header)\n\n"
+
+        do {
+            try contents.write(to: fileURL, atomically: true, encoding: .utf8)
+            loadFile(fileURL)
+            sidebarSection = .active
+        } catch {
+            NSApp.presentError(error)
+        }
+    }
 }

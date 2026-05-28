@@ -1,7 +1,9 @@
+import AppKit
 import SwiftUI
 
 struct EditorView: View {
     @EnvironmentObject var state: AppState
+    @State private var showNewEntry = false
 
     var body: some View {
         Group {
@@ -28,6 +30,24 @@ struct EditorView: View {
                 Text("Select a file").foregroundStyle(.secondary)
             }
         }
+        .sheet(isPresented: $showNewEntry) { NewEntrySheet() }
+    }
+
+    private func promptNewEntry() {
+        if state.hasUnsavedChanges {
+            let alert = NSAlert()
+            alert.messageText = "You have unsaved changes."
+            alert.informativeText = "Save them before adding a new entry, or discard?"
+            alert.addButton(withTitle: "Save")
+            alert.addButton(withTitle: "Discard")
+            alert.addButton(withTitle: "Cancel")
+            switch alert.runModal() {
+            case .alertFirstButtonReturn:  state.saveFile()
+            case .alertSecondButtonReturn: state.hasUnsavedChanges = false
+            default: return
+            }
+        }
+        showNewEntry = true
     }
 
     private func isArchived(_ url: URL) -> Bool {
@@ -41,6 +61,9 @@ struct EditorView: View {
 
     @ToolbarContentBuilder
     private func toolbar(for url: URL) -> some ToolbarContent {
+        ToolbarItem {
+            Button("New entry") { promptNewEntry() }
+        }
         ToolbarItem {
             Button("Save") { state.saveFile() }
                 .keyboardShortcut("s", modifiers: .command)

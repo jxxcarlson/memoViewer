@@ -12,7 +12,10 @@ struct RootView: View {
             } content: {
                 FileListView()
             } detail: {
-                Text("Editor")
+                EditorView()
+                    .onChange(of: state.selectedFile) { _, newValue in
+                        if let url = newValue { state.loadFile(url) }
+                    }
             }
         }
     }

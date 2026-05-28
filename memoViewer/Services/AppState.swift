@@ -33,4 +33,25 @@ final class AppState: ObservableObject {
         selectedWorkspaceID = ws.id
         try? store.save(workspaces)
     }
+
+    func loadFile(_ url: URL) {
+        do {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            editorBuffer = text
+            selectedFile = url
+            hasUnsavedChanges = false
+        } catch {
+            NSApp.presentError(error)
+        }
+    }
+
+    func saveFile() {
+        guard let url = selectedFile else { return }
+        do {
+            try editorBuffer.write(to: url, atomically: true, encoding: .utf8)
+            hasUnsavedChanges = false
+        } catch {
+            NSApp.presentError(error)
+        }
+    }
 }

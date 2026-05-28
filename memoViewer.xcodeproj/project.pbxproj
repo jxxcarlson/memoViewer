@@ -6,11 +6,27 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		6FB39DC2AE1DAF5DC026BA2A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BD64DA522FC7E7F700B92FD6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BD64DA592FC7E7F700B92FD6;
+			remoteInfo = memoViewer;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		BD64DA5A2FC7E7F700B92FD6 /* memoViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = memoViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C02583D54A291F5682FF4319 /* memoViewerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = memoViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		782CAE0359C64A626FA162D0 /* memoViewerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = memoViewerTests;
+			sourceTree = "<group>";
+		};
 		BD64DA5C2FC7E7F700B92FD6 /* memoViewer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = memoViewer;
@@ -19,6 +35,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		68B082E72BBF4DFDBFF369D9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BD64DA572FC7E7F700B92FD6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -34,6 +57,7 @@
 			children = (
 				BD64DA5C2FC7E7F700B92FD6 /* memoViewer */,
 				BD64DA5B2FC7E7F700B92FD6 /* Products */,
+				782CAE0359C64A626FA162D0 /* memoViewerTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				BD64DA5A2FC7E7F700B92FD6 /* memoViewer.app */,
+				C02583D54A291F5682FF4319 /* memoViewerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -64,11 +89,30 @@
 				BD64DA5C2FC7E7F700B92FD6 /* memoViewer */,
 			);
 			name = memoViewer;
-			packageProductDependencies = (
-			);
 			productName = memoViewer;
 			productReference = BD64DA5A2FC7E7F700B92FD6 /* memoViewer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C7889C972D187BD45F565AE6 /* memoViewerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BF15A3867A65D77341788400 /* Build configuration list for PBXNativeTarget "memoViewerTests" */;
+			buildPhases = (
+				4B04E8C05111FBA7CF2603BE /* Sources */,
+				68B082E72BBF4DFDBFF369D9 /* Frameworks */,
+				970B37DFDCA24A76251A008D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				03149F29502B3CF14D8D7DC2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				782CAE0359C64A626FA162D0 /* memoViewerTests */,
+			);
+			name = memoViewerTests;
+			productName = memoViewerTests;
+			productReference = C02583D54A291F5682FF4319 /* memoViewerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -82,6 +126,10 @@
 				TargetAttributes = {
 					BD64DA592FC7E7F700B92FD6 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					C7889C972D187BD45F565AE6 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = BD64DA592FC7E7F700B92FD6;
 					};
 				};
 			};
@@ -100,11 +148,19 @@
 			projectRoot = "";
 			targets = (
 				BD64DA592FC7E7F700B92FD6 /* memoViewer */,
+				C7889C972D187BD45F565AE6 /* memoViewerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		970B37DFDCA24A76251A008D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BD64DA582FC7E7F700B92FD6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +171,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4B04E8C05111FBA7CF2603BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BD64DA562FC7E7F700B92FD6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +187,37 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		03149F29502B3CF14D8D7DC2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = memoViewer;
+			target = BD64DA592FC7E7F700B92FD6 /* memoViewer */;
+			targetProxy = 6FB39DC2AE1DAF5DC026BA2A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		1A207C67CE082812295A1F60 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.7;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jxxcarlson.memoViewerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/memoViewer.app/Contents/MacOS/memoViewer";
+			};
+			name = Debug;
+		};
 		BD64DA632FC7E7F900B92FD6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -303,6 +396,27 @@
 			};
 			name = Release;
 		};
+		E1300258057A5FAE11B4E574 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.7;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jxxcarlson.memoViewerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/memoViewer.app/Contents/MacOS/memoViewer";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -320,6 +434,15 @@
 			buildConfigurations = (
 				BD64DA662FC7E7F900B92FD6 /* Debug */,
 				BD64DA672FC7E7F900B92FD6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BF15A3867A65D77341788400 /* Build configuration list for PBXNativeTarget "memoViewerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A207C67CE082812295A1F60 /* Debug */,
+				E1300258057A5FAE11B4E574 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

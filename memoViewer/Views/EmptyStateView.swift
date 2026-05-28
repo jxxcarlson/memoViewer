@@ -38,7 +38,7 @@ struct EmptyStateView: View {
             let ws = Workspace(name: url.lastPathComponent,
                                rootPath: url.path,
                                bookmark: bookmark)
-            state.addWorkspace(ws)
+            state.addWorkspace(ws, resolvedURL: url)
         } catch {
             NSApp.presentError(error)
         }

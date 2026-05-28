@@ -5,9 +5,8 @@ struct TagEntriesView: View {
     let tag: Tag
 
     var body: some View {
-        if let ws = state.selectedWorkspace {
-            let idx = WorkspaceLoader.tagIndex(
-                workspaceRoot: URL(fileURLWithPath: ws.rootPath))
+        if let root = state.selectedWorkspaceURL {
+            let idx = WorkspaceLoader.tagIndex(workspaceRoot: root)
             let hits = (idx.entries[tag] ?? [])
                 .sorted { $0.date > $1.date }
             List(hits) { hit in

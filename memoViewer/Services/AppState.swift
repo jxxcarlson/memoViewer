@@ -18,11 +18,17 @@ final class AppState: ObservableObject {
     private let store: StateStore
     private let watcher = FileWatcher()
 
+    // workspace.id (rootPath) -> resolved, security-scoped URL.
+    // Held for the lifetime of the app; we deliberately do NOT call
+    // stopAccessingSecurityScopedResource on these.
+    private var resolvedRoots: [String: URL] = [:]
+
     init(store: StateStore = StateStore()) {
         self.store = store
         if let loaded = try? store.load() {
             self.workspaces = loaded
             self.selectedWorkspaceID = loaded.first?.id
+            resolveAllBookmarks()
         }
     }
 
@@ -30,11 +36,67 @@ final class AppState: ObservableObject {
         workspaces.first { $0.id == selectedWorkspaceID }
     }
 
-    func addWorkspace(_ ws: Workspace) {
+    func workspaceURL(for ws: Workspace) -> URL? {
+        resolvedRoots[ws.id]
+    }
+
+    var selectedWorkspaceURL: URL? {
+        selectedWorkspace.flatMap(workspaceURL(for:))
+    }
+
+    func addWorkspace(_ ws: Workspace, resolvedURL: URL) {
+        // The URL from NSOpenPanel is already security-scoped; start access
+        // explicitly so behaviour matches the relaunch path.
+        _ = resolvedURL.startAccessingSecurityScopedResource()
+        resolvedRoots[ws.id] = resolvedURL
         workspaces.append(ws)
         selectedWorkspaceID = ws.id
         try? store.save(workspaces)
         startWatchingCurrentWorkspace()
+    }
+
+    /// Resolves every persisted workspace's bookmark into a security-scoped URL,
+    /// starts access, and stashes the URL in `resolvedRoots`. Regenerates stale
+    /// bookmarks and re-saves the workspace list if any were refreshed.
+    /// Failures (missing folder, malformed bookmark) are logged and the
+    /// workspace is left without a resolved URL — the UI will treat it as
+    /// unreachable but won't crash.
+    private func resolveAllBookmarks() {
+        var refreshed = false
+        var updated = workspaces
+        for (idx, ws) in workspaces.enumerated() {
+            var stale = false
+            do {
+                let url = try URL(
+                    resolvingBookmarkData: ws.bookmark,
+                    options: .withSecurityScope,
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &stale)
+                _ = url.startAccessingSecurityScopedResource()
+                resolvedRoots[ws.id] = url
+                if stale {
+                    do {
+                        let fresh = try url.bookmarkData(
+                            options: .withSecurityScope,
+                            includingResourceValuesForKeys: nil,
+                            relativeTo: nil)
+                        updated[idx] = Workspace(
+                            name: ws.name,
+                            rootPath: ws.rootPath,
+                            bookmark: fresh)
+                        refreshed = true
+                    } catch {
+                        print("memoViewer: failed to refresh stale bookmark for \(ws.rootPath): \(error)")
+                    }
+                }
+            } catch {
+                print("memoViewer: failed to resolve bookmark for \(ws.rootPath): \(error)")
+            }
+        }
+        if refreshed {
+            workspaces = updated
+            try? store.save(workspaces)
+        }
     }
 
     func loadFile(_ url: URL) {
@@ -50,8 +112,7 @@ final class AppState: ObservableObject {
     }
 
     func startWatchingCurrentWorkspace() {
-        guard let ws = selectedWorkspace else { return }
-        let root = URL(fileURLWithPath: ws.rootPath)
+        guard let root = selectedWorkspaceURL else { return }
         watcher.stopAll()
         watcher.watchDirectories([
             root.appendingPathComponent("memos").path,
@@ -96,14 +157,14 @@ final class AppState: ObservableObject {
 
     func approveCurrentFile() {
         guard let url = selectedFile,
-              let ws  = selectedWorkspace,
+              let root = selectedWorkspaceURL,
               url.deletingLastPathComponent().lastPathComponent == "memos"
         else { return }
 
         // Save pending edits first.
         if hasUnsavedChanges { saveFile() }
 
-        let dest = URL(fileURLWithPath: ws.rootPath)
+        let dest = root
             .appendingPathComponent("memos-archive")
             .appendingPathComponent(url.lastPathComponent)
 
@@ -125,8 +186,7 @@ final class AppState: ObservableObject {
     }
 
     func appendNewEntry(topic: String) {
-        guard let ws = selectedWorkspace else { return }
-        let root = URL(fileURLWithPath: ws.rootPath)
+        guard let root = selectedWorkspaceURL else { return }
         let memos = root.appendingPathComponent("memos")
         let df = DateFormatter(); df.dateFormat = "yyyy-MM-dd"
         let tf = DateFormatter(); tf.dateFormat = "HH:mm"

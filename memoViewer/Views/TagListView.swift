@@ -4,9 +4,8 @@ struct TagListView: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        if let ws = state.selectedWorkspace {
-            let index = WorkspaceLoader.tagIndex(
-                workspaceRoot: URL(fileURLWithPath: ws.rootPath))
+        if let root = state.selectedWorkspaceURL {
+            let index = WorkspaceLoader.tagIndex(workspaceRoot: root)
             let sorted = index.counts.sorted { $0.value > $1.value }
             List(sorted, id: \.key, selection: $state.selectedTag) { (tag, count) in
                 HStack {

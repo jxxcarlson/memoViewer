@@ -4,9 +4,8 @@ struct FileListView: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        if let ws = state.selectedWorkspace {
-            let listing = WorkspaceLoader.enumerate(
-                workspaceRoot: URL(fileURLWithPath: ws.rootPath))
+        if let root = state.selectedWorkspaceURL {
+            let listing = WorkspaceLoader.enumerate(workspaceRoot: root)
             let files: [URL] = {
                 switch state.sidebarSection {
                 case .active:   return listing.active

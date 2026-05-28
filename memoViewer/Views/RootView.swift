@@ -10,7 +10,18 @@ struct RootView: View {
             NavigationSplitView {
                 SidebarView()
             } content: {
-                FileListView()
+                Group {
+                    switch state.sidebarSection {
+                    case .active, .archived:
+                        FileListView()
+                    case .tags:
+                        if let tag = state.selectedTag {
+                            TagEntriesView(tag: tag)
+                        } else {
+                            TagListView()
+                        }
+                    }
+                }
             } detail: {
                 EditorView()
                     .onChange(of: state.selectedFile) { _, newValue in

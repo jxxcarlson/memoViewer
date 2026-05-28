@@ -8,9 +8,9 @@ struct RootView: View {
             EmptyStateView()
         } else {
             NavigationSplitView {
-                Text("Sidebar")
+                SidebarView()
             } content: {
-                Text("File list")
+                FileListView()
             } detail: {
                 Text("Editor")
             }

@@ -6,15 +6,22 @@ struct EditorView: View {
     var body: some View {
         Group {
             if let url = state.selectedFile {
-                TextEditor(text: Binding(
-                    get: { state.editorBuffer },
-                    set: { newValue in
-                        state.editorBuffer = newValue
-                        state.hasUnsavedChanges = true
+                HStack(spacing: 0) {
+                    TextEditor(text: Binding(
+                        get: { state.editorBuffer },
+                        set: { newValue in
+                            state.editorBuffer = newValue
+                            state.hasUnsavedChanges = true
+                        }
+                    ))
+                    .font(.system(.body, design: .monospaced))
+                    .disabled(isArchived(url))
+
+                    if state.showPreview {
+                        Divider()
+                        PreviewView(raw: state.editorBuffer)
                     }
-                ))
-                .font(.system(.body, design: .monospaced))
-                .disabled(isArchived(url))
+                }
                 .toolbar { toolbar(for: url) }
                 .navigationTitle(titleFor(url))
             } else {
@@ -38,6 +45,11 @@ struct EditorView: View {
             Button("Save") { state.saveFile() }
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(!state.hasUnsavedChanges || isArchived(url))
+        }
+        ToolbarItem {
+            Toggle(isOn: $state.showPreview) {
+                Image(systemName: "sidebar.right")
+            }
         }
     }
 }

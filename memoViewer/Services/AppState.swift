@@ -11,6 +11,7 @@ final class AppState: ObservableObject {
     @Published var selectedTag: Tag? = nil
     @Published var editorBuffer: String = ""
     @Published var hasUnsavedChanges: Bool = false
+    @Published var showPreview: Bool = true
 
     enum SidebarSection: Hashable { case active, archived, tags }
 

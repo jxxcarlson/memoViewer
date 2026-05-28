@@ -70,6 +70,19 @@ struct EditorView: View {
                 .disabled(!state.hasUnsavedChanges || isArchived(url))
         }
         ToolbarItem {
+            Button("Approve") {
+                let alert = NSAlert()
+                alert.messageText = "Approve \(state.selectedFile?.lastPathComponent ?? "")? " +
+                    "It will be moved to the archive and become read-only."
+                alert.addButton(withTitle: "Approve")
+                alert.addButton(withTitle: "Cancel")
+                if alert.runModal() == .alertFirstButtonReturn {
+                    state.approveCurrentFile()
+                }
+            }
+            .disabled(state.selectedFile.map { $0.deletingLastPathComponent().lastPathComponent != "memos" } ?? true)
+        }
+        ToolbarItem {
             Toggle(isOn: $state.showPreview) {
                 Image(systemName: "sidebar.right")
             }

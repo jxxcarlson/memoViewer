@@ -56,6 +56,36 @@ final class AppState: ObservableObject {
         }
     }
 
+    func approveCurrentFile() {
+        guard let url = selectedFile,
+              let ws  = selectedWorkspace,
+              url.deletingLastPathComponent().lastPathComponent == "memos"
+        else { return }
+
+        // Save pending edits first.
+        if hasUnsavedChanges { saveFile() }
+
+        let dest = URL(fileURLWithPath: ws.rootPath)
+            .appendingPathComponent("memos-archive")
+            .appendingPathComponent(url.lastPathComponent)
+
+        if FileManager.default.fileExists(atPath: dest.path) {
+            let alert = NSAlert()
+            alert.messageText = "Cannot approve: a file with the same name " +
+                "already exists in memos-archive."
+            alert.runModal()
+            return
+        }
+
+        do {
+            try FileManager.default.moveItem(at: url, to: dest)
+            loadFile(dest)
+            sidebarSection = .archived
+        } catch {
+            NSApp.presentError(error)
+        }
+    }
+
     func appendNewEntry(topic: String) {
         guard let ws = selectedWorkspace else { return }
         let root = URL(fileURLWithPath: ws.rootPath)

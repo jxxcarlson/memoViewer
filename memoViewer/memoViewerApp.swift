@@ -9,9 +9,13 @@ import SwiftUI
 
 @main
 struct memoViewerApp: App {
+    @StateObject private var state = AppState()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
+                .environmentObject(state)
+                .frame(minWidth: 900, minHeight: 600)
         }
     }
 }

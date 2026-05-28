@@ -17,6 +17,10 @@ struct RootView: View {
                         if let url = newValue { state.loadFile(url) }
                     }
             }
+            .onChange(of: state.selectedWorkspaceID) { _, _ in
+                state.startWatchingCurrentWorkspace()
+            }
+            .onAppear { state.startWatchingCurrentWorkspace() }
         }
     }
 }

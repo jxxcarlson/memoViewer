@@ -16,6 +16,7 @@ final class AppState: ObservableObject {
     enum SidebarSection: Hashable { case active, archived, tags }
 
     private let store: StateStore
+    private let watcher = FileWatcher()
 
     init(store: StateStore = StateStore()) {
         self.store = store
@@ -33,6 +34,7 @@ final class AppState: ObservableObject {
         workspaces.append(ws)
         selectedWorkspaceID = ws.id
         try? store.save(workspaces)
+        startWatchingCurrentWorkspace()
     }
 
     func loadFile(_ url: URL) {
@@ -41,9 +43,45 @@ final class AppState: ObservableObject {
             editorBuffer = text
             selectedFile = url
             hasUnsavedChanges = false
+            startWatchingCurrentWorkspace()
         } catch {
             NSApp.presentError(error)
         }
+    }
+
+    func startWatchingCurrentWorkspace() {
+        guard let ws = selectedWorkspace else { return }
+        let root = URL(fileURLWithPath: ws.rootPath)
+        watcher.stopAll()
+        watcher.watchDirectories([
+            root.appendingPathComponent("memos").path,
+            root.appendingPathComponent("memos-archive").path
+        ]) { [weak self] in
+            Task { @MainActor in
+                self?.objectWillChange.send()    // FileListView re-reads on next render
+            }
+        }
+        if let url = selectedFile {
+            watcher.watchFile(url) { [weak self] in
+                Task { @MainActor in
+                    self?.handleExternalChange()
+                }
+            }
+        }
+    }
+
+    private func handleExternalChange() {
+        guard let url = selectedFile else { return }
+        if !hasUnsavedChanges {
+            loadFile(url)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "\(url.lastPathComponent) changed on disk."
+        alert.informativeText = "You have unsaved changes."
+        alert.addButton(withTitle: "Reload from disk (discard my changes)")
+        alert.addButton(withTitle: "Keep my changes (overwrite on save)")
+        if alert.runModal() == .alertFirstButtonReturn { loadFile(url) }
     }
 
     func saveFile() {

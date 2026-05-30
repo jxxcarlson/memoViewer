@@ -12,25 +12,48 @@ final class AppState: ObservableObject {
     @Published var editorBuffer: String = ""
     @Published var hasUnsavedChanges: Bool = false
     @Published var showPreview: Bool = true
+    @Published var appearance: Appearance = .system {
+        didSet { defaults.set(appearance.rawValue, forKey: Self.appearanceKey) }
+    }
 
     enum SidebarSection: Hashable { case active, archived, tags }
 
     private let store: StateStore
     private let watcher = FileWatcher()
+    private let defaults: UserDefaults
+    private static let appearanceKey = "appearance"
 
     // workspace.id (rootPath) -> resolved, security-scoped URL.
     // Held for the lifetime of the app; we deliberately do NOT call
     // stopAccessingSecurityScopedResource on these.
     private var resolvedRoots: [String: URL] = [:]
 
-    init(store: StateStore = StateStore()) {
+    init(store: StateStore = StateStore(),
+         defaults: UserDefaults = .standard) {
         self.store = store
+        self.defaults = defaults
+
+        // Restore persisted appearance choice; fall back to .system on missing
+        // or malformed values. Read before assignment so didSet doesn't fire
+        // and overwrite the just-loaded value with the default.
+        if let raw = defaults.string(forKey: Self.appearanceKey),
+           let restored = Appearance(rawValue: raw),
+           restored != self.appearance {
+            self.appearance = restored
+        }
+
         if let loaded = try? store.load() {
             self.workspaces = loaded
             self.selectedWorkspaceID = loaded.first?.id
             resolveAllBookmarks()
         }
     }
+
+    // Workaround for a Swift runtime crash in macOS 15.7 where the implicit
+    // @MainActor-isolated deinit double-frees a TaskLocal lookup scope when
+    // AppState is deallocated under XCTest. Explicit nonisolated deinit
+    // sidesteps the buggy executor-hop machinery.
+    nonisolated deinit {}
 
     var selectedWorkspace: Workspace? {
         workspaces.first { $0.id == selectedWorkspaceID }

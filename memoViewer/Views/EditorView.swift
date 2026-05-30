@@ -83,6 +83,9 @@ struct EditorView: View {
             .disabled(state.selectedFile.map { $0.deletingLastPathComponent().lastPathComponent != "memos" } ?? true)
         }
         ToolbarItem {
+            AppearanceMenu()
+        }
+        ToolbarItem {
             Toggle(isOn: $state.showPreview) {
                 Image(systemName: "sidebar.right")
             }
